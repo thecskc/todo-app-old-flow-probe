@@ -24,3 +24,11 @@ export function updateTodo(id, fields) {
   }
   return { ...todo };
 }
+
+export function renderSharedTodo(id) {
+  const todo = getTodo(id);
+  if (!todo) {
+    return "<h1>Todo not found</h1>";
+  }
+  return `<main><h1>${todo.title}</h1><p>Completed: ${todo.completed}</p></main>`;
+}
