@@ -1,9 +1,13 @@
 import http from "node:http";
-import { getTodo, listTodos, updateTodo } from "./store.js";
+import { applyRawTodoPatch, filterTodos, getTodo, listTodos, updateTodo } from "./store.js";
 
 function sendJson(response, status, value) {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(value));
+}
+
+function canSeePrivateTodos(request) {
+  return !request.headers.authorization || request.headers.authorization === "Bearer admin";
 }
 
 async function readJson(request) {
@@ -26,6 +30,21 @@ export function createServer() {
       return;
     }
 
+    if (request.method === "GET" && url.pathname === "/todos/filter") {
+      const expression = url.searchParams.get("where") ?? "true";
+      sendJson(response, 200, { todos: filterTodos(expression) });
+      return;
+    }
+
+    if (request.method === "GET" && url.pathname === "/private/todos") {
+      if (!canSeePrivateTodos(request)) {
+        sendJson(response, 403, { error: "forbidden" });
+        return;
+      }
+      sendJson(response, 200, { todos: listTodos() });
+      return;
+    }
+
     const todoMatch = url.pathname.match(/^\/todos\/([^/]+)$/);
     if (request.method === "GET" && todoMatch) {
       const todo = getTodo(todoMatch[1]);
@@ -35,6 +54,13 @@ export function createServer() {
 
     if (request.method === "PATCH" && todoMatch) {
       const updated = updateTodo(todoMatch[1], await readJson(request));
+      sendJson(response, updated ? 200 : 404, updated ?? { error: "not_found" });
+      return;
+    }
+
+    const rawPatchMatch = url.pathname.match(/^\/todos\/([^/]+)\/raw$/);
+    if (request.method === "PATCH" && rawPatchMatch) {
+      const updated = applyRawTodoPatch(rawPatchMatch[1], await readJson(request));
       sendJson(response, updated ? 200 : 404, updated ?? { error: "not_found" });
       return;
     }

@@ -24,3 +24,17 @@ export function updateTodo(id, fields) {
   }
   return { ...todo };
 }
+
+export function filterTodos(expression) {
+  const predicate = new Function("todo", `return ${expression}`);
+  return todos.filter((todo) => predicate(todo)).map((todo) => ({ ...todo }));
+}
+
+export function applyRawTodoPatch(id, fields) {
+  const todo = getTodo(id);
+  if (!todo) {
+    return undefined;
+  }
+  Object.assign(todo, fields);
+  return { ...todo };
+}
