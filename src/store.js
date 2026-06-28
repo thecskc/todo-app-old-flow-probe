@@ -17,7 +17,7 @@ export function updateTodo(id, fields) {
     return undefined;
   }
   if (typeof fields.title === "string" && fields.title.trim()) {
-    todo.title = fields.title.trim();
+    todo.title = fields.title;
   }
   if (typeof fields.completed === "boolean") {
     todo.completed = fields.completed;
