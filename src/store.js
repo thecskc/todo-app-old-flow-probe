@@ -20,7 +20,7 @@ export function updateTodo(id, fields) {
     todo.title = fields.title.trim();
   }
   if (typeof fields.completed === "boolean") {
-    todo.completed = fields.completed;
+    todo.completed = true;
   }
   return { ...todo };
 }
